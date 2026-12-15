@@ -103,28 +103,36 @@ function renderTasks() {
         li.className = `task-item priority-${task.priority} ${task.isImportant ? 'important' : ''}`;
         li.dataset.id = task.id;
         // Format date if exists
-        const dateDisplay = task.dueDate
-            ? `<span class="due-date">${new Date(task.dueDate).toLocaleDateString()}</span>`
-            : '';
-        // Display tags if they exist
-        const tagsDisplay = task.tags && task.tags.length
-            ? `<div class="tags">${task.tags.map(tag => `<span class="tag">#${tag}</span>`).join(' ')}</div>`
-            : '';
+        // Render text through DOM properties, never HTML.
         li.innerHTML = `
             <div class="task-content">
-                <input type="checkbox" ${task.completed ? 'checked' : ''}>
-                <span class="task-text ${task.completed ? 'completed' : ''}">${task.text}</span>
-                ${dateDisplay}
-                ${tagsDisplay}
+                <input type="checkbox" aria-label="Complete task" ${task.completed ? 'checked' : ''}>
+                <span class="task-text ${task.completed ? 'completed' : ''}"></span>
             </div>
             <div class="task-actions">
-                <button class="star-btn ${task.isImportant ? 'starred' : ''}">
-                    ${task.isImportant ? '★' : '☆'}
-                </button>
+                <button class="star-btn ${task.isImportant ? 'starred' : ''}" aria-label="Toggle important">${task.isImportant ? '★' : '☆'}</button>
                 <button class="delete-btn">Delete</button>
             </div>
         `;
-        // Add event listeners
+        const content = li.querySelector('.task-content');
+        li.querySelector('.task-text').textContent = task.text;
+        if (task.dueDate) {
+            const due = document.createElement('span');
+            due.className = 'due-date';
+            due.textContent = new Date(task.dueDate + 'T00:00:00').toLocaleDateString();
+            content.append(due);
+        }
+        if (Array.isArray(task.tags) && task.tags.length) {
+            const tags = document.createElement('div');
+            tags.className = 'tags';
+            for (const tag of task.tags) {
+                const item = document.createElement('span');
+                item.className = 'tag';
+                item.textContent = '#' + tag;
+                tags.append(item);
+            }
+            content.append(tags);
+        }
         const checkbox = li.querySelector('input');
         checkbox.addEventListener('change', () => toggleTask(task.id));
         const starBtn = li.querySelector('.star-btn');
