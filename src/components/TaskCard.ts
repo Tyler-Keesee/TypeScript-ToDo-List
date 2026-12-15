@@ -181,11 +181,11 @@ export class TaskCard extends HTMLElement {
             type="checkbox" 
             class="checkbox mr-3" 
             id="task-checkbox" 
-            ?checked="${this.task.completed}"
+            ${this.task.completed ? 'checked' : ''}
           >
           <div>
-            <span class="text-lg font-medium ${completedClass}">${this.task.text}</span>
-            ${this.task.priority ? `<span class="priority-badge ml-2 ${priorityClass}">${this.task.priority}</span>` : ''}
+            <span class="task-text text-lg font-medium ${completedClass}"></span>
+            ${this.task.priority ? `<span class="priority-badge ml-2 ${priorityClass}"></span>` : ''}
           </div>
         </div>
         
@@ -197,8 +197,8 @@ export class TaskCard extends HTMLElement {
         
         ${this.task.tags && this.task.tags.length > 0 ? `
           <div class="flex flex-wrap gap-1 mb-2">
-            ${this.task.tags.map(tag => `
-              <span class="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded">#${tag}</span>
+            ${this.task.tags.map(() => `
+              <span class="bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded task-tag"></span>
             `).join('')}
           </div>
         ` : ''}
@@ -216,6 +216,13 @@ export class TaskCard extends HTMLElement {
       </div>
     `;
 
+    const text = this.shadowRoot.querySelector('.task-text');
+    if (text) text.textContent = this.task.text ?? '';
+    const badge = this.shadowRoot.querySelector('.priority-badge');
+    if (badge) badge.textContent = this.task.priority ?? '';
+    this.shadowRoot.querySelectorAll('.task-tag').forEach((tag, index) => {
+      tag.textContent = '#' + (this.task.tags?.[index] ?? '');
+    });
     this.shadowRoot.querySelector('#task-checkbox')?.addEventListener('change', () => this.handleToggleComplete());
     this.shadowRoot.querySelector('#btn-delete')?.addEventListener('click', () => this.handleDelete());
     this.shadowRoot.querySelector('#btn-important')?.addEventListener('click', () => this.handleImportantToggle());
